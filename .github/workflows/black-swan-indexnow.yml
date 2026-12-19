@@ -1,0 +1,35 @@
+name: Notify search engines of Black Swan launch
+on:
+  push:
+    branches: [quote-engine-storefront]
+    paths: ['.github/workflows/black-swan-indexnow.yml']
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public key and submit the eight launch pages to IndexNow
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request as http, time
+          host = 'black-swan-quote-engine.onrender.com'
+          base = 'https://' + host + '/'
+          key = 'fb586b35091903c5f929dc3d57e4c885'
+          location = base + key + '.txt'
+          for attempt in range(6):
+              try:
+                  if http.urlopen(location,timeout=8).read().decode().strip()==key:
+                      break
+              except OSError:
+                  pass
+              time.sleep(8)
+          else:
+              raise RuntimeError('No live verification file. No submission sent.')
+          urls = ["https://black-swan-quote-engine.onrender.com/","https://black-swan-quote-engine.onrender.com/calculator.html","https://black-swan-quote-engine.onrender.com/partners.html","https://black-swan-quote-engine.onrender.com/painting.html","https://black-swan-quote-engine.onrender.com/cleaning.html","https://black-swan-quote-engine.onrender.com/plumbing.html","https://black-swan-quote-engine.onrender.com/electrical.html","https://black-swan-quote-engine.onrender.com/construction.html"]
+          data = json.dumps(dict(host=host,key=key,keyLocation=location,urlList=urls)).encode()
+          req = http.Request('https://api.indexnow.org/indexnow',data,{'Content-Type':'application/json; charset=utf-8'})
+          with http.urlopen(req,timeout=25) as response:
+              print('IndexNow HTTP status',response.status,'pages',len(urls))
+              assert response.status in (200,202)
+          PY
