@@ -1,0 +1,19 @@
+name: Notify IndexNow of calculator launch
+on:
+  push:
+    branches: [quote-engine-storefront]
+    paths: ['.github/workflows/calculator-launch.yml']
+permissions: {}
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public deployment and submit three updated URLs
+        run: |
+          set -eu
+          test "$(curl -fsS --max-time 20 https://black-swan-quote-engine.onrender.com/a49819f731f846879bcfc26c9f5147b9.txt)" = 'a49819f731f846879bcfc26c9f5147b9'
+          curl -fsS --max-time 20 https://black-swan-quote-engine.onrender.com/change-order.html | grep -q 'Minimum extra charge'
+          code=$(curl --max-time 30 -sS -o response -w '%{http_code}' -H 'Content-Type: application/json' --data '{"host":"black-swan-quote-engine.onrender.com","key":"a49819f731f846879bcfc26c9f5147b9","urlList":["https://black-swan-quote-engine.onrender.com/","https://black-swan-quote-engine.onrender.com/calculator.html","https://black-swan-quote-engine.onrender.com/change-order.html"]}' https://api.indexnow.org/indexnow)
+          echo "IndexNow HTTP $code"
+          test "$code" = 200 || test "$code" = 202
