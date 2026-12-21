@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change Order Calculator | Check a Client’s Budget and Your Margin</title>
+<link rel="canonical" href="https://black-swan-quote-engine.onrender.com/change-order.html">
+<meta name="description" content="Price extra work, check how much a client’s budget leaves for costs, and copy a change request from your phone. Free, no account needed.">
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#142923;font:17px/1.5 system-ui}main{max-width:800px;margin:auto;padding:24px 16px}a{color:#145543}header{display:flex;justify-content:space-between;align-items:center;font-size:14px}h1{font:normal clamp(36px,6vw,58px)/1.05 Georgia;letter-spacing:-1px;margin:36px 0 12px}h2{font-size:22px;line-height:1.2}section{padding:22px;border-radius:18px;margin:20px 0;background:white}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label,small{font-size:14px}input,select,textarea,button,.btn{display:block;width:100%;font:inherit;font-size:16px;padding:12px;border-radius:9px;border:1px solid #aabbb4;background:white;color:inherit;margin:5px 0}textarea{resize:vertical}button,.btn{background:#fae075;border:none;color:#142923;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer}#panel{background:#10382e;color:white}output{display:block;color:#fae075;font:bold 34px/1.4 system-ui;overflow-wrap:anywhere}#check{border-top:1px solid #69857c;padding-top:14px}#msg{height:155px}#panel textarea{color:#142923}#status{font-size:14px}button:disabled{opacity:.6}footer{padding-bottom:28px;font-size:14px}@media(max-width:460px){section{padding:16px}label{font-size:13px}form{gap:8px}}@media print{body{background:white}main>*:not(#print){display:none}#print{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere}}</style>
+<main><header><a href="./">◆ BLACK SWAN</a><a href="calculator.html">Full job estimate →</a></header>
+<h1>“Can you do it for less?”</h1><p>Check a client’s budget against your margin before agreeing to extra work. All amounts are before tax. Replace the sample numbers with your own.</p>
+<section><form id="inputs" onsubmit="return false">
+<label>Currency<select id="currency"><option>USD</option><option>GBP</option><option>CAD</option><option>AUD</option><option>EUR</option><option>NGN</option></select></label>
+<label>Agreed total<input type="number" id="base" value="4000" min="0" step=".01" max="1000000000" required></label>
+<label>Extra costs<input type="number" id="cost" value="450" min="0.01" step=".01" max="1000000000" required></label>
+<label>Target margin (%)<input type="number" id="margin" value="25" min="0" max="99" step=".01" required></label>
+<label style="grid-column:1/-1">Client’s budget for extra work<input type="number" id="cap" value="550" min="0" max="1000000000" step=".01" required></label>
+<label style="grid-column:1/-1">What’s changing? Include any schedule adjustment.<textarea id="scope" maxlength="550" rows="3" required>Prepare and paint one extra wall. Add one working day.</textarea></label></form>
+<small>Include materials, labor and overhead in extra costs. Your inputs stay in this browser unless you share them.</small></section>
+<section id="panel" aria-live="polite">Minimum extra charge<output id="price"></output><div id="total"></div><p id="check"></p>
+<h2>Customer message</h2><textarea id="msg" aria-label="Customer message" readonly></textarea><small>Review before sending. Costs, budget and margin are omitted.</small>
+<button id="copy">Copy customer message</button><button id="paper">Print message / Save PDF</button><span id="status"></span></section>
+<section><h2>Need a signed record for the job?</h2><p>The desktop Change Order Kit adds signature lines, credits, tax and reusable project files. Download the ZIP and open it offline. ₦12,000 once. Selar shows local pricing.</p><a class="btn" href="https://selar.com/x3772d6751?utm_source=black_swan&amp;utm_medium=calculator&amp;utm_campaign=budget_check">View the kit on Selar →</a></section>
+<h2>Why a $550 budget falls short</h2><p>With $450 in costs, a $550 price leaves $100, or 18.18% of the price. To keep 25%, divide $450 by 0.75 for a $600 quote. If $550 is fixed, keep costs at or below $412.50 by agreeing on a smaller scope.</p>
+<button id="share">Share the free calculator without my numbers</button><p id="shared"></p><footer>Check your contract’s approval requirements before starting work. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer><div hidden id="print"></div></main>
+<script>
+const el=id=>document.getElementById(id);
+function calc(){
+const valid=el('inputs').checkValidity()&&el('scope').value.trim().length>0;
+el('status').textContent='';el('paper').disabled=el('copy').disabled=!valid;
+el('price').textContent='Check your entries';el('total').textContent=el('check').textContent=el('print').textContent=el('msg').value='';
+if(!valid)return;
+const cents=k=>Math.round(el(k).valueAsNumber*100), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:el('currency').value,currencyDisplay:'code'}).format(n/100);
+const m=10000-cents('margin'),c=cents('cost'),b=cents('cap'),p=Math.ceil(c*10000/m),t=cents('base')+p,allowed=Math.floor(b*m/10000);
+el('price').textContent=money(p);el('total').textContent='Revised total • '+money(t);
+el('check').textContent=(p>b?'Budget short by '+money(p-b)+'. Reduce costs by '+money(c-allowed)+' or renegotiate. ':'Budget covers the target. ')+'Maximum cost at this budget is '+money(allowed)+'.';
+el('print').textContent=el('msg').value='Change request — '+el('scope').value.trim()+'\n\nCurrent total '+money(cents('base'))+'\nAdditional work +'+money(p)+'\nRevised total '+money(t)+'\nAll amounts before tax.\n\nPlease confirm the scope, price and schedule in writing before work starts.';
+}
+el('inputs').oninput=calc;calc();
+el('paper').onclick=()=>window.print();
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('msg').value);el('status').textContent='Message copied.'}catch{el('msg').select();el('status').textContent='Use Copy on the selected text.'}};
+el('share').onclick=async()=>{const url='https://black-swan-quote-engine.onrender.com/change-order.html?via=crew';try{if(navigator.share)await navigator.share({title:'Free change order calculator',url});else{await navigator.clipboard.writeText(url);el('shared').textContent='Link copied.'}}catch(e){if(e.name!=='AbortError')el('shared').textContent=url}};
+</script></html>
