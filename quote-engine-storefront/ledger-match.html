@@ -1,16 +1,57 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bank reconciliation example | Ledger Match</title><meta name="description" content="Try a free bank reconciliation example. See how split payments and missing entries hide behind equal totals. Compare bank and ledger CSV files offline with Ledger Match.">
-<style>*{box-sizing:border-box}body{background:#f6f4eb;color:#0b362b;font:17px/1.46 system-ui;margin:0}main{max-width:760px;margin:auto;padding:32px 5%}small{font-size:12px;font-weight:bold;letter-spacing:2px}h1{font: bold clamp(36px,6vw,55px)/1.04 Georgia;margin:22px 0}section{background:white;padding:20px;border:1px solid #ccdbce;border-radius:14px}button,a{cursor:pointer;font:inherit;padding:10px 14px;border:1px solid #176550;border-radius:8px;background:white;color:#13523d;margin:4px 3px 4px 0;display:inline-block;text-decoration:none}button[aria-pressed=true],a{background:#104636;color:white}table{width:100%;font-size:clamp(13px,2vw,16px);border-collapse:collapse}td,th{padding:10px 2px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}td:last-child{color:#944400;font-weight:bold}p{margin:14px 0}strong{color:#99500c}h2{font-size:23px}</style>
-<main><small>BLACK SWAN &nbsp; / &nbsp; LEDGER MATCH</small><h1>Both totals say $1,000.<br>Do the payments match?</h1><p>Try three bank statements against the same ledger. Watch what changes when you check each reference.</p>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'"><title>Free bank reconciliation tool | Ledger Match</title><meta name="description" content="Compare 25 payment rows free without registration. See how split payments and missing entries hide behind equal totals. Compare bank and ledger CSV files offline with Ledger Match.">
+<style>*{box-sizing:border-box}body{background:#f6f4eb;color:#0b362b;font:17px/1.46 system-ui;margin:0}main{max-width:760px;margin:auto;padding:32px 5%}small{font-size:12px;font-weight:bold;letter-spacing:2px}h1{font: bold clamp(36px,6vw,55px)/1.04 Georgia;margin:22px 0}section{background:white;padding:20px;border:1px solid #ccdbce;border-radius:14px}button,a{cursor:pointer;font:inherit;padding:10px 14px;border:1px solid #176550;border-radius:8px;background:white;color:#13523d;margin:4px 3px 4px 0;display:inline-block;text-decoration:none}button[aria-pressed=true],a{background:#104636;color:white}table{width:100%;font-size:clamp(13px,2vw,16px);border-collapse:collapse}td,th{padding:10px 2px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}td:last-child{color:#944400;font-weight:bold}p{margin:14px 0}strong{color:#99500c}h2{font-size:23px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}textarea{width:100%;display:block;padding:10px;height:112px;border:1px solid #729484;border-radius:8px;font:16px monospace;margin:6px 0}#compare{background:#104636;color:white}#results td{overflow-wrap:anywhere}#results{margin-top:12px}@media(max-width:540px){.pair{grid-template-columns:1fr}textarea{height:80px}section{padding:12px}}</style>
+<main><small>BLACK SWAN &nbsp; / &nbsp; LEDGER MATCH</small><h1>Do your payments match?</h1><p>Compare up to 25 rows per side free. Paste two columns from a spreadsheet without headers, one reference and one signed amount. Separate them with a tab or comma. Use the same currency and sign convention.</p>
+<section><div class="pair"><label>Ledger<textarea id="ledger" spellcheck="false" autocomplete="off" maxlength="5000" placeholder="A11,800&#10;A12,200"></textarea></label><label>Bank<textarea id="bank" spellcheck="false" autocomplete="off" maxlength="5000" placeholder="A11,500&#10;A11,300&#10;B12,200"></textarea></label></div>
+<button id="compare">Compare payments</button><button id="sample">Try sample</button><button id="reset">Clear</button>
+<p style="font-size:14px">Checked in this browser. Use anonymous IDs only. Leave out names and bank details. References are case-sensitive. Use plain amounts like -12.50 without currency symbols or thousands separators.</p>
+<div aria-live="polite"><strong id="report"></strong><div style="overflow:auto"><table id="results" hidden><thead><tr><th>Ref</th><th>Ledger</th><th>Bank</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+<h2>Both totals say $1,000. What did you miss?</h2><p>Try three bank statements against the same ledger. Watch what changes when you check each reference.</p>
 <section><button aria-pressed="true">Equal totals</button><button aria-pressed="false">Short payment</button><button aria-pressed="false">All clear</button>
 <div aria-live="polite"><table><thead><tr><th>Ref</th><th>Ledger</th><th>Bank</th><th>Result</th></tr></thead><tbody></tbody></table><p id="answer"></p></div></section>
-<h2>Run the check on your own CSV files</h2><p>Match up to 10,000 records per file. Filter exceptions and export the original row numbers. Works offline in a desktop browser. Requires a shared reference column, one currency and signed amounts. No direct bank connection.</p>
+<h2>Need to check more than 25 rows?</h2><p>Match up to 10,000 records per file. Filter exceptions and export the original row numbers. Works offline in a desktop browser. Requires a shared reference column, one currency and signed amounts. No direct bank connection.</p>
 <a href="https://selar.com/f887qzh873?utm_source=black_swan&utm_medium=demo">Get Ledger Match on Selar →</a><p>One-time purchase · ₦25,000 · ZIP download with practice files</p></main>
 <script>
 const examples=[
 [[['A11','800','500 + 300','Repeated'],['A12','200','—','Ledger only'],['B12','—','200','Bank only']], 'The two $200 entries cancel in the totals. Check whether B12 is a typo or a separate payment. A11 could be a legitimate split.'],
 [[['A11','800','750','Difference'],['A12','200','200','Matched']], 'A11 is $50 short. Check for fees or a partial payment before following up.'],
 [[['A11','800','800','Matched'],['A12','200','200','Matched']], 'Each reference occurs once on each side and the amounts agree. This check cannot detect an error shared by both files.']];
-const buttons=document.querySelectorAll('button');
-function show(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelector('tbody').innerHTML=examples[i][0].map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');document.getElementById('answer').textContent=examples[i][1]}
+const buttons=document.querySelectorAll('button[aria-pressed]');
+function show(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.querySelector('section:last-of-type tbody').innerHTML=examples[i][0].map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');document.getElementById('answer').textContent=examples[i][1]}
 buttons.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+
+const el=id=>document.getElementById(id);
+function compareBooks(a,b){
+ const groups=new Map(),tot=[0,0];
+ [a,b].forEach((v,i)=>{
+ const lines=v.split(/\r\n?|\n/).filter(x=>x.trim()),side=i?'Bank':'Ledger';
+ if(!lines.length||lines.length>25)throw Error(side+' needs 1 to 25 rows.');
+ lines.forEach((line,j)=>{
+ const parts=line.split(/[,\t]/).map(x=>x.trim()),[ref,amount]=parts;
+ if(parts.length!==2||!ref||ref.length>64||!/^[+-]?\d{1,10}(\.\d{1,2})?$/.test(amount))throw Error(side+' record '+(j+1)+' needs an ID up to 64 characters and a plain amount with up to 10 whole digits and two decimals.');
+ const cents=Math.round(Number(amount)*100);
+ if(!groups.has(ref))groups.set(ref,{sum:[0,0],count:[0,0]});
+ const g=groups.get(ref);g.sum[i]+=cents;g.count[i]++;tot[i]+=cents;
+ });
+ });
+ const fmt=n=>(n/100).toFixed(2);
+ const list=Array.from(groups,([id,{sum:[l,r],count:[x,y]}])=>{
+ let status=!x?'Bank only':!y?'Ledger only':l!==r?'Difference':'Matched';
+ if(x>1||y>1)status=status==='Matched'?'Repeated':status+' + repeated';
+ return [id,x?fmt(l):'—',y?fmt(r):'—',status]
+ });
+ return {list,message:list.filter(row=>row[3]!=='Matched').length+' of '+list.length+' references need review. Ledger minus bank = '+fmt(tot[0]-tot[1])+'. Check flagged entries against the originals.'}
+}
+function clearReport(){el('rows').replaceChildren();el('results').hidden=true;el('report').textContent=''}
+el('ledger').oninput=el('bank').oninput=clearReport;
+el('reset').onclick=()=>{el('ledger').value=el('bank').value='';clearReport()};
+el('compare').onclick=()=>{
+ clearReport();
+ try{
+ const {list,message}=compareBooks(el('ledger').value,el('bank').value);
+ el('report').textContent=message;
+ for(let row of list){let tr=document.createElement('tr');for(let val of row){const td=document.createElement('td');td.textContent=val;tr.append(td)}el('rows').append(tr)}
+ el('results').hidden=false;
+ }catch(err){el('report').textContent=err.message}
+};
+el('sample').onclick=()=>{if((el('ledger').value||el('bank').value)&&!confirm('Replace both columns with sample data?'))return;el('ledger').value='A11,800\nA12,200';el('bank').value='A11,500\nA11,300\nB12,200';el('compare').onclick()};
 </script></html>
