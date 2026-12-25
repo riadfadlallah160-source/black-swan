@@ -1,0 +1,58 @@
+name: Announce live public pages
+on:
+  push:
+    branches: [quote-engine-storefront]
+    paths:
+      - 'quote-engine-storefront/*.html'
+      - 'quote-engine-storefront/sitemap.xml'
+      - '.github/workflows/public-search.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-search
+  cancel-in-progress: false
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify deployment and notify search engines
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, subprocess, os, hashlib, time, urllib.request as net, xml.etree.ElementTree as xml, re
+          site='https://black-swan-quote-engine.onrender.com'
+          key='32f49eab7cb251b7e9dc85cbdcaabbc8'
+          folder='quote-engine-storefront/'
+          event=json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          changes=set(subprocess.check_output(['git','diff','--name-only',event['before'],event['after']],text=True).splitlines())
+          initial='.github/workflows/public-search.yml' in changes
+          def pages(data):
+              return {e.text for e in xml.fromstring(data).findall('{*}url/{*}loc') if e.text and re.fullmatch(re.escape(site)+r'/(?:[a-z0-9-]+\.html)?',e.text)}
+          manifest=folder+'sitemap.xml'
+          urls=pages(pathlib.Path(manifest).read_bytes())
+          def filename(u): return folder+(u[len(site)+1:] or 'index.html')
+          old=pages(subprocess.check_output(['git','show',event['before']+':'+manifest])) if manifest in changes else urls
+          batch=sorted(u for u in urls if initial or u not in old or filename(u) in changes)
+          if not batch: print('No changed public URLs'); quit()
+          def fetch(u):
+              with net.urlopen(u,timeout=12) as r: return r.read()
+          pending=set(batch)
+          for attempt in range(12):
+              try:
+                  if fetch(site+'/'+key+'.txt').decode().strip()!=key: raise ValueError('Verification file unavailable')
+                  for u in list(pending):
+                      if fetch(u).strip()==pathlib.Path(filename(u)).read_bytes().strip(): pending.remove(u)
+                  if not pending: break
+              except Exception as ex: print(str(ex))
+              time.sleep(12)
+          if pending: raise SystemExit('Unverified deployment: '+str(pending))
+          body={'host':site.split('//')[1],'key':key,'urlList':batch}
+          req=net.Request('https://api.indexnow.org/indexnow',data=json.dumps(body).encode(),headers={'Content-Type':'application/json; charset=utf-8'})
+          with net.urlopen(req,timeout=25) as r:
+              print('IndexNow response',r.status,'for',len(batch),batch)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out: print('IndexNow HTTP',r.status,'for',len(batch),'URLs',file=out)
+          PY
