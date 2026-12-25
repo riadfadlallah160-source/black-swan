@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tide Twins • Mirror Lagoon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;text-align:center;color:#09364c;font:600 16px system-ui;background:radial-gradient(ellipse at 5% 20%,#fff7ce 0 4%,transparent 30%),linear-gradient(#fff7db,#a0e4db);min-height:100svh}main{width:min(94vw,60svh,520px);margin:auto;padding:12px 0}h1{font:1000 clamp(32px,6svh,60px)/1 system-ui;margin:4px 0 10px;letter-spacing:-.065em;transform:rotate(-2deg);text-shadow:0 3px #fff}h1 span{color:#df4933}.bar,.tools{display:flex;justify-content:space-between;align-items:center;gap:6px}button,select{font:inherit;background:ivory;border:2px solid #0d4050;border-radius:14px;color:inherit;box-shadow:0 3px #123b50;padding:7px 10px;cursor:pointer}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.5}#sea{position:relative;touch-action:none;aspect-ratio:1;border:6px solid #0d455a;border-radius:23px;background:#27bbca;box-shadow:0 6px #073949,0 11px 0 #18627325;overflow:hidden}#sea div{position:absolute;display:grid;place-items:center;border-radius:16%;background:linear-gradient(155deg,#aaffeb55,#038ea433);box-shadow:inset 0 0 0 1px #dbfffc4a}svg{width:100%;display:block}.twin{position:absolute;transition:left .16s,top .16s;filter:drop-shadow(0 3px 0 #02566b77)}.twin svg{animation:bob 2s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(-3%)}}p{margin:11px 0;font-size:clamp(13px,2svh,16px)}#pad{margin:13px auto 9px;display:flex;gap:8px;justify-content:center}#pad button{font-size:26px;line-height:1.2;width:21%;padding:5px}.tools button{flex:1;font-size:14px}#hinted{min-height:2.8em;font-size:14px;margin:9px 0 0}dialog{border:4px solid #123b50;border-radius:24px;background:ivory;color:inherit;padding:26px;box-shadow:0 7px #123b50}dialog::backdrop{background:#05374688}#next,#hint{background:#ffd369}h2{margin:0}#sea .ok{background:#fffda5;box-shadow:inset 0 0 0 4px #fff}small{letter-spacing:.12em;font-size:10px}select{font-size:14px}#stats{font-size:14px}@media(max-height:590px){main{width:min(94vw,53svh);padding:4px 0}h1{display:none}.bar{margin-top:4px}small{display:none}p{margin:7px 0}button,select{padding:4px;font-size:13px}#stats{font-size:12px}}@media(prefers-reduced-motion:reduce){.twin svg{animation:none}.twin{transition:none}}
+</style>
+<main><small>M I R R O R &nbsp; L A G O O N</small><h1>Tide <span>Twins</span></h1>
+<div class="bar"><select aria-label="Choose puzzle" id="level"></select><span id="stats"></span></div>
+<p>Steer Red. Blue goes the opposite way.</p>
+<div id="sea" aria-label="Lagoon puzzle board"></div>
+<div id="pad"><button aria-label="Left">←</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Right">→</button></div>
+<div class="tools"><button id="undo">Undo</button><button id="restart">Restart</button><button id="hint">Hint</button></div><p id="hinted" aria-live="polite"></p></main>
+<dialog id="won"><h2 id="title"></h2><p id="score"></p><button id="again">Replay</button> <button id="next">Next tide →</button></dialog>
+<script>
+function step(a,b,d,n,w){
+ function tryMove(p,s){let k=p+s;if(k<0||k>=n*n||Math.abs(k%n-p%n)>1||w.includes(k))return p;return k}
+ let x=tryMove(a,d),y=tryMove(b,-d);
+ if(x===y||x===b&&y===a)return [a,b];
+ return [x,y]
+}
+function solve(a,b,A,B,n,w){
+ let q=[[a,b,[]]],seen=new Set([a*100+b]);
+ for(let [x,y,path] of q){
+ if(x===A&&y===B)return path;
+ for(let d of [1,n,-1,-n]){let [u,v]=step(x,y,d,n,w),key=u*100+v;if(!seen.has(key)){seen.add(key);q.push([u,v,path.concat(d)])}}
+ }
+}
+const levels=[[5,9,6,8,5,[]],[0,23,2,20,5,[3,8,16]],[6,7,8,16,5,[0,15,14,1,21]],[7,10,9,16,5,[23,2,15,4,22]],[7,16,13,11,5,[20,9,0,17,5]],[21,17,23,11,5,[14,18,7,0,5]],[10,9,8,11,5,[24,4,6,16,13]],[9,5,23,4,5,[19,0,7,11,12]],[10,1,15,12,5,[6,20,9,13,17]],[2,4,6,5,5,[15,10,21,7,22]],[18,4,23,17,5,[14,8,0,13,6]],[3,0,2,8,5,[22,15,6,18,7]],[27,14,20,0,6,[33,23,24,29,13,31,21]],[24,13,9,25,6,[1,33,6,21,12,22,11]],[23,15,2,30,6,[34,20,27,1,10,21,18]],[22,28,12,8,6,[11,29,31,26,13,6,24]],[28,16,33,13,6,[24,19,1,11,0,27,34]],[23,4,32,22,6,[19,5,7,17,12,27,11]],[9,35,1,16,6,[26,23,24,4,13,29,28]],[17,0,1,35,6,[15,29,16,3,23,31,6]],[2,13,32,28,6,[17,20,26,34,7,11,21]],[21,31,8,4,6,[3,22,18,27,10,25,0]],[12,16,33,35,6,[9,8,10,19,18,32,29]],[31,10,8,23,6,[26,5,16,3,11,15,29]],[36,44,0,20,7,[35,34,3,19,12,46,28,23,14,39]],[32,30,17,6,7,[7,25,9,8,41,4,45,16,36,12]],[24,13,9,22,7,[11,42,17,23,39,47,15,31,1,6]],[8,11,7,42,7,[25,17,32,16,43,26,39,29,13,22]],[42,41,5,33,7,[28,48,26,4,7,31,0,22,47,37]],[7,43,23,5,7,[21,3,6,44,40,35,15,19,27,8]],[19,41,31,43,7,[38,2,48,6,40,3,33,32,36,44]],[41,43,0,2,7,[44,9,39,7,47,32,5,24,48,10]],[6,27,14,31,7,[44,4,19,9,12,29,21,22,11,3]],[48,34,2,29,7,[21,23,18,45,8,5,22,17,14,7]],[34,43,1,5,7,[29,41,32,45,19,30,4,23,42,9]],[37,43,23,6,7,[31,30,36,2,38,39,35,12,19,5]]]
+const $=id=>document.getElementById(id),sea=$('sea'),keys=['←','↑','↓','→'];
+const svg=body=>'<svg viewBox="0 0 100 100">'+body+'</svg>';
+const rock=svg('<ellipse cx="50" cy="68" rx="44" ry="23" fill="#d9ffff"/><path fill="#34475c" d="M7 64L19 33 42 15 76 24 94 62 78 78 31 83Z"/><path fill="#738998" d="M7 61L19 33 42 15 76 24 63 49 36 68Z"/><path fill="#bed1cd" d="M19 33L42 15 76 24 62 35 38 30Z"/><path fill="#506578" d="M63 49L76 24 94 62 72 70Z"/>');
+function art(i,home){
+ let c=i?'#3665e0':'#ff5945',dark=i?'#182e76':'#902835';
+ let badge=i?'<path d="M50 32L68 50 50 68 32 50Z" fill="'+dark+'"/>':'<circle cx="50" cy="50" r="16" fill="'+dark+'"/>';
+ if(home)return svg('<circle cx="50" cy="50" r="37" fill="#fffad9" stroke="'+c+'" stroke-width="8" stroke-dasharray="15 4"/>'+badge);
+ return svg('<g stroke="'+dark+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="'+c+'"><path d="M31 58L14 66 9 78M38 72L24 80 23 87M69 58L86 66 91 78M62 72L76 80 77 87" fill="none"/><path d="M22 57Q-2 42 10 22L18 34 27 21Q35 35 22 57M78 57Q102 42 90 22L82 34 73 21Q65 35 78 57"/><rect x="18" y="35" width="64" height="45" rx="21"/><g fill="white"><circle cx="36" cy="36" r="12"/><circle cx="64" cy="36" r="12"/></g><g fill="#0a2635" stroke="none"><circle cx="38" cy="36" r="6"/><circle cx="62" cy="36" r="6"/></g><path d="M43 53Q50 60 57 53" fill="none"/></g><g transform="translate(34 52) scale(.32)">'+badge+'</g>')
+}
+let index=0,a,b,A,B,n,w,historyList,par,dirs,pcs,cells,best={};
+try{best=JSON.parse(localStorage.tideTwins1||'{}')}catch{}
+function load(i){
+ index=i;[a,b,A,B,n,w]=levels[i];dirs=[-1,-n,n,1];par=solve(...levels[i]).length;historyList=[];sea.replaceChildren();
+ $('level').replaceChildren(...levels.map((_,j)=>new Option('Cove '+(j+1)+(best[j]?' ✓':''),j)));$('level').value=i;
+ function add(tag,p,body){let e=document.createElement(tag);e.style.width=e.style.height=100/n+'%';e.innerHTML=body;place(e,p);sea.append(e);return e}
+ cells=Array.from({length:n*n},(_,p)=>add('div',p,w.includes(p)?rock:p===A?art(0,true):p===B?art(1,true):svg('<path d="M35 55Q41 49 48 55T61 55" fill="none" stroke="#dfffff60" stroke-width="3" stroke-linecap="round"/>')));
+ pcs=[a,b].map((p,i)=>{let e=add('span',p,art(i,false));e.className='twin';return e});draw()
+}
+function place(e,p){e.style.left=p%n*100/n+'%';e.style.top=Math.floor(p/n)*100/n+'%'}
+function draw(){
+ place(pcs[0],a);place(pcs[1],b);cells[A].className=a===A?'ok':'';cells[B].className=b===B?'ok':'';
+ $('stats').textContent=historyList.length+' moves · Par '+par;$('undo').disabled=!historyList.length;
+ $('hinted').textContent=index===0?'Swipe or tap → to reach both matching rings.':index===1?'Use the shore to hold one twin still.':'Rocks and edges stop each twin separately. Land both together.'
+}
+function move(k){
+ if($('won').open)return;
+ let [x,y]=step(a,b,dirs[k],n,w);
+ if(x===a&&y===b){$('hinted').textContent='Blocked! Try another direction.';return}
+ historyList.push([a,b]);a=x;b=y;draw();
+ if(a===A&&b===B){
+ let m=historyList.length;best[index]=Math.min(best[index]||Infinity,m);try{localStorage.tideTwins1=JSON.stringify(best)}catch{}
+ $('title').textContent=m===par?'Perfect tide!':'Both twins home!';
+ $('score').textContent='Moves '+m+' · Par '+par+' · Best '+best[index];
+ $('next').textContent=index===35?'First cove':'Next tide →';$('won').showModal()
+ }}
+$('level').onchange=e=>{load(+e.target.value);e.target.blur()};
+$('won').oncancel=e=>e.preventDefault();
+$('again').onclick=()=>{$('won').close();load(index)};
+$('next').onclick=()=>{$('won').close();load((index+1)%levels.length)};
+$('undo').onclick=()=>{if(historyList.length){[a,b]=historyList.pop();draw()}};
+$('restart').onclick=()=>load(index);
+$('hint').onclick=()=>{let p=solve(a,b,A,B,n,w);$('hinted').textContent=p?'Steer Red '+keys[dirs.indexOf(p[0])]+' · '+p.length+' moves to home':'No path from here. Undo or restart.'};
+document.querySelectorAll('#pad button').forEach((e,k)=>e.onclick=()=>move(k));
+document.onkeydown=e=>{if(e.target.tagName==='SELECT'||$('won').open)return;let k=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key);if(k>=0){e.preventDefault();move(k)}};
+let start;sea.onpointerdown=e=>{sea.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]};
+sea.onpointerup=e=>{if(!start)return;let x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.max(Math.abs(x),Math.abs(y))>16)move(Math.abs(x)>Math.abs(y)?x>0?3:0:y>0?2:1)};
+sea.onpointercancel=()=>start=null;
+load(Math.min(35,levels.findIndex((_,j)=>!best[j])<0?0:levels.findIndex((_,j)=>!best[j])));
+</script></html>
